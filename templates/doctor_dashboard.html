@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Doctor Dashboard</title><link rel="stylesheet" href="/static/styles.css"></head>
+<body>
+  <div class="card wide">
+    <h2>Doctor Dashboard — {{ doctor }}</h2>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <a class="link-button" href="/emergency">Emergency Queue</a>
+      <a class="link-button" href="/queue">All Queue</a>
+      <a class="link-button" href="/admin/dashboard">DB Table</a>
+      <a class="link-button" href="/doctor/logout">Logout</a>
+    </div>
+    <div id="quick"></div>
+  </div>
+
+<script>
+async function loadQuick(){
+  const res = await fetch('/api/emergency_queue'); const data = await res.json();
+  const quick = document.getElementById('quick'); quick.innerHTML='';
+  data.slice(0,6).forEach(p=>{
+    const d = document.createElement('div'); d.className='item';
+    d.innerHTML = `<strong>${p.queue_no}</strong> ${p.name} | Sev:${p.severity} <a href="/patient_view/${p.id}" target="_blank">open</a>`;
+    quick.appendChild(d);
+  });
+}
+setInterval(loadQuick,4000); loadQuick();
+</script>
+</body>
+</html>

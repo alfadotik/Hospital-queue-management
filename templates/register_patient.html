@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register Patient</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="card">
+    <h2>Register New Patient</h2>
+
+    <!-- ✅ Form posts to Flask route -->
+    <form method="POST" action="/register_patient">
+      
+      <label for="name">Name:</label>
+      <input type="text" id="name" name="name" placeholder="Enter patient name" required>
+
+      <label for="age">Age:</label>
+      <input type="number" id="age" name="age" placeholder="Enter age" required>
+
+      <label for="gender">Gender:</label>
+      <select id="gender" name="gender" required>
+        <option value="">--Select--</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label for="disease">Disease:</label>
+      <input type="text" id="disease" name="disease" placeholder="Enter disease or condition" required>
+
+      <label for="reason">Reason for Visit:</label>
+      <input type="text" id="reason" name="reason" placeholder="Enter reason" required>
+
+      <label for="severity">Severity:</label>
+      <select id="severity" name="severity" required>
+        <option value="">--Select--</option>
+        <option value="Low">Low</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="High">High</option>
+      </select>
+
+      <button type="submit" class="link-button">Register</button>
+    </form>
+
+    <a class="link-button" href="/">Back to Dashboard</a>
+  </div>
+</body>
+</html>

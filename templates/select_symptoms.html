@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Select Symptoms</title><link rel="stylesheet" href="/static/styles.css"></head>
+<body>
+  <div class="card">
+    <h2>Select Symptoms for "{{ disease.name }}"</h2>
+    <form id="symForm" onsubmit="return false;">
+      {% for s in symptoms %}
+        <label><input type="checkbox" name="sym" value="{{ s }}"> {{ s }}</label><br>
+      {% endfor %}
+      <div style="margin-top:12px">
+        <button id="saveSym">Save Symptoms</button>
+      </div>
+    </form>
+  </div>
+
+<script>
+const pid = {{ patient_id }};
+const diseaseId = {{ disease.id }};
+const diseaseName = "{{ disease.name }}";
+document.getElementById('saveSym').addEventListener('click', async ()=>{
+  const checks = Array.from(document.querySelectorAll('input[name="sym"]:checked')).map(n=>n.value);
+  await fetch('/api/save_symptoms', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({patient_id: pid, disease_id: diseaseId, disease_name: diseaseName, symptoms: checks})
+  });
+  alert('Symptoms saved.');
+  window.location = '/queue';
+});
+</script>
+</body>
+</html>

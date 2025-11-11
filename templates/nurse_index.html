@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Nurse - Register</title><link rel="stylesheet" href="/static/styles.css"></head>
+<body>
+  <div class="card">
+    <h1>Register Patient</h1>
+    <form id="registerForm" onsubmit="return false;">
+      <label>Full name</label>
+      <input type="text" id="name" required>
+      <label>Age</label>
+      <input type="number" id="age" min="0">
+      <label>Gender</label>
+      <select id="gender"><option>Male</option><option>Female</option><option>Other</option></select>
+      <label>Reason/Note</label>
+      <input type="text" id="reason">
+      <div style="margin-top:12px;">
+        <button id="regBtn">Register & Assign Queue No</button>
+        <a class="link-button" href="/queue">Open Queue</a>
+        <a class="link-button" href="/admin/dashboard">DB Table</a>
+        <a class="link-button" href="/announcement">Announcement</a>
+      </div>
+    </form>
+    <div id="registeredBox" class="info-box" style="display:none"></div>
+  </div>
+
+<script>
+document.getElementById('regBtn').addEventListener('click', async ()=>{
+  const name = document.getElementById('name').value.trim();
+  const age = document.getElementById('age').value;
+  const gender = document.getElementById('gender').value;
+  const reason = document.getElementById('reason').value;
+  if(!name){ alert('Enter name'); return; }
+  const res = await fetch('/register_patient', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name,age,gender,reason})});
+  const j = await res.json();
+  if(j.status=='ok'){
+    const box = document.getElementById('registeredBox');
+    box.style.display='block';
+    box.innerHTML = `Registered. Queue no: <strong>${j.queue_no}</strong>.
+      <br><a href="/patient/${j.patient_id}">Open patient detail</a>`;
+  } else {
+    alert('Error');
+  }
+});
+</script>
+</body>
+</html>

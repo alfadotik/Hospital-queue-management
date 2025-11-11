@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Admin - Database</title><link rel="stylesheet" href="/static/styles.css"></head>
+<body>
+  <div class="card wide">
+    <h2>Database - Patients (Live)</h2>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <a class="link-button" href="/">Home</a>
+      <a class="link-button" href="/queue">Queue</a>
+      <a class="link-button" href="/doctor/dashboard">Doctor</a>
+      <a class="link-button" href="/logout">Logout</a>
+    </div>
+    <table id="dbTable">
+      <thead><tr>
+        <th>ID</th><th>Queue No</th><th>Name</th><th>Age</th><th>Gender</th><th>Severity</th><th>Status</th><th>Disease</th><th>Symptoms</th><th>Arrival</th><th>Action</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+<script>
+async function loadDB(){
+  const res = await fetch('/api/patients'); const data = await res.json();
+  const tbody = document.querySelector('#dbTable tbody'); tbody.innerHTML='';
+  data.forEach(p=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${p.id}</td><td>${p.queue_no||''}</td><td>${p.name}</td><td>${p.age||''}</td><td>${p.gender||''}</td>
+      <td>${p.severity}</td><td>${p.status}</td><td>${p.disease_name||''}</td><td>${p.symptoms||''}</td><td>${p.arrival_time||''}</td>
+      <td>
+        <button onclick="deletePatient(${p.id})">Delete</button>
+        <button onclick="view(${p.id})">View</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+async function deletePatient(id){
+  if(!confirm('Delete patient?')) return;
+  await fetch('/api/delete_patient/' + id, {method:'DELETE'});
+  loadDB();
+}
+function view(id){ window.open('/patient_view/' + id, '_blank'); }
+
+setInterval(loadDB, 3000);
+loadDB();
+</script>
+</body>
+</html>

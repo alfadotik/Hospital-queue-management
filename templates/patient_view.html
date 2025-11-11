@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Patient</title><link rel="stylesheet" href="/static/styles.css"></head>
+<body>
+  <div class="card">
+    <h2>Patient Detail</h2>
+    {% if p %}
+      <p><strong>ID:</strong> {{ p.id }} <strong>Queue:</strong> {{ p.queue_no }}</p>
+      <p><strong>Name:</strong> {{ p.name }} | <strong>Age:</strong> {{ p.age }} | <strong>Gender:</strong> {{ p.gender }}</p>
+      <p><strong>Severity:</strong> {{ p.severity }} | <strong>Status:</strong> {{ p.status }}</p>
+      <p><strong>Disease:</strong> {{ p.disease_name }}</p>
+      <p><strong>Symptoms:</strong> {{ p.symptoms }}</p>
+      <p><strong>Reason/Notes:</strong> {{ p.reason }}</p>
+    {% else %}
+      <p>Patient not found.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

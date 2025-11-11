@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Queue</title><link rel="stylesheet" href="/static/styles.css"></head>
+<body>
+  <div class="card wide">
+    <h2>Current Queue</h2>
+    <div class="controls" style="margin-bottom:10px;">
+      <button onclick="refresh()">Refresh</button>
+      <button onclick="callNext()">Call next</button>
+      <a class="link-button" href="/admin/dashboard">DB Table</a>
+    </div>
+    <table id="queueTable">
+      <thead>
+        <tr><th>Queue No</th><th>Name</th><th>Age</th><th>Severity</th><th>Disease</th><th>Symptoms</th><th>Action</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+<script>
+async function refresh(){
+  const res = await fetch('/api/queue_data'); const data = await res.json();
+  const tbody = document.querySelector('#queueTable tbody'); tbody.innerHTML='';
+  data.forEach(p=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${p.queue_no}</td>
+      <td>${p.name}</td>
+      <td>${p.age||''}</td>
+      <td>${p.severity}</td>
+      <td>${p.disease_name||''}</td>
+      <td>${p.symptoms||''}</td>
+      <td>
+        <button onclick="markCalled(${p.id})">Call</button>
+        <button onclick="markServed(${p.id})">Serve</button>
+        <button onclick="toCritical(${p.id})">Critical</button>
+        <button onclick="viewPatient(${p.id})">View</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+async function markCalled(id){
+  await fetch('/api/mark_called', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({patient_id: id})});
+  refresh();
+}
+async function markServed(id){
+  if(!confirm('Mark as served?')) return;
+  await fetch('/api/mark_served', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({patient_id: id})});
+  refresh();
+}
+function toCritical(id){
+  const newSeverity = prompt('Enter new severity (1-3)', '3');
+  if(!newSeverity) return;
+  fetch('/api/set_severity', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({patient_id: id, severity: parseInt(newSeverity), status: 'critical'})})
+    .then(()=>refresh());
+}
+function viewPatient(id){ window.open('/patient_view/' + id, '_blank'); }
+
+async function callNext(){
+  const res = await fetch('/api/queue_data'); const data = await res.json();
+  const next = data.find(r => r.status === 'waiting' || !r.status);
+  if(!next){ alert('No waiting patient'); return;}
+  await markCalled(next.id);
+}
+
+setInterval(refresh, 3000);
+refresh();
+</script>
+</body>
+</html>

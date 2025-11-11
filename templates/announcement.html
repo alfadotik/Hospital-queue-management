@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Announcement</title><link rel="stylesheet" href="/static/styles.css"></head>
+<body>
+  <div class="card center">
+    <h1>Now Serving</h1>
+    <div id="serveBox" class="serveBox">—</div>
+  </div>
+
+<script>
+async function refresh(){
+  const res = await fetch('/api/current_serving'); const j = await res.json();
+  const box = document.getElementById('serveBox');
+  if(j.serving) box.innerText = 'Queue No ' + j.serving;
+  else box.innerText = 'Waiting...';
+}
+setInterval(refresh,2000); refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Patient Detail</title><link rel="stylesheet" href="/static/styles.css"></head>
+<body>
+  <div class="card">
+    <h2>Patient Details (ID: {{ patient_id }})</h2>
+    <label>Severity</label>
+    <div class="severity-group">
+      <label><input type="radio" name="sev" value="1" checked> 1 (Normal)</label>
+      <label><input type="radio" name="sev" value="2"> 2 (Medium)</label>
+      <label><input type="radio" name="sev" value="3"> 3 (High)</label>
+    </div>
+    <label>Reason / short note</label>
+    <input id="reason" placeholder="e.g., cough, chest pain">
+    <div style="margin-top:12px;">
+      <button id="saveBtn">Save severity & note</button>
+      <a class="link-button" id="diseaseBtn" href="/diseases">Select Disease →</a>
+    </div>
+  </div>
+
+<script>
+const pid = {{ patient_id }};
+document.getElementById('saveBtn').addEventListener('click', async ()=>{
+  const reason = document.getElementById('reason').value;
+  const sev = document.querySelector('input[name="sev"]:checked').value;
+  await fetch('/api/set_patient_detail', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({patient_id: pid, severity: sev, reason})});
+  alert('Saved. Now select disease (if needed).');
+});
+document.getElementById('diseaseBtn').addEventListener('click', (e)=>{
+  e.preventDefault();
+  window.location = '/diseases?patient_id=' + pid;
+});
+</script>
+</body>
+</html>

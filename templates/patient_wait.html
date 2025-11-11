@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Patient Wait - Notifications</title><link rel="stylesheet" href="/static/styles.css"></head>
+<body>
+  <div class="card center">
+    <h2>Track Your Queue</h2>
+    <label>Enter your Queue No</label>
+    <input id="qno" placeholder="Queue No">
+    <div style="margin-top:10px;">
+      <button id="start">Start Notifications</button>
+    </div>
+    <p class="note">Leave this page open in your browser. You'll get a notification when your number is near.</p>
+  </div>
+
+<script>
+let myQ = null;
+document.getElementById('start').addEventListener('click', async ()=>{
+  const q = document.getElementById('qno').value.trim();
+  if(!q){ alert('Enter queue no'); return; }
+  myQ = parseInt(q);
+  if(!('Notification' in window)){ alert('Notifications not supported'); return; }
+  const perm = await Notification.requestPermission();
+  if(perm !== 'granted'){ alert('Allow notifications'); return; }
+  watch();
+});
+
+async function watch(){
+  setInterval(async ()=>{
+    const res = await fetch('/api/current_serving'); const j = await res.json();
+    const serve = j.serving;
+    if(serve && myQ && (myQ - serve) <= 2 && (myQ - serve) >= 0){
+      new Notification('Hospital', {body: `Your queue ${myQ} will be called soon (now serving ${serve})`});
+    }
+  }, 3000);
+}
+</script>
+</body>
+</html>

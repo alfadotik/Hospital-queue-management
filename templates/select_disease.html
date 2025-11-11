@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Select Disease</title><link rel="stylesheet" href="/static/styles.css"></head>
+<body>
+  <div class="card">
+    <h2>Select Disease</h2>
+    {% if diseases %}
+      <ul class="disease-list">
+      {% for d in diseases %}
+        <li>
+          <strong>{{ d.name }}</strong> — {{ d.description }}
+          <div><a class="link-button" href="/disease/{{d.id}}/select/{{ request.args.get('patient_id') | default(0) }}">Select for patient</a></div>
+        </li>
+      {% endfor %}
+      </ul>
+    {% else %}
+      <p>No diseases available.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

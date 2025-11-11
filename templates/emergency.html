@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Emergency</title><link rel="stylesheet" href="/static/styles.css"></head>
+<body>
+  <div class="card wide">
+    <h2>Emergency Queue</h2>
+    <div id="list"></div>
+  </div>
+<script>
+async function load(){
+  const res = await fetch('/api/emergency_queue'); const data = await res.json();
+  const div = document.getElementById('list'); div.innerHTML='';
+  data.forEach(p=>{
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = `<strong>${p.queue_no}</strong> - ${p.name} | Severity: ${p.severity}
+      <div>${p.reason||''} | ${p.disease_name||''} | ${p.symptoms||''}</div>
+      <div><a href="/patient_view/${p.id}" target="_blank">Open</a></div>`;
+    div.appendChild(el);
+  });
+}
+setInterval(load,3000); load();
+</script>
+</body>
+</html>
